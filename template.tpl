@@ -876,14 +876,18 @@ const readTitle = require('readTitle');
 const sha256 = require('sha256');
 const templateStorage = require('templateStorage');
 
-// Call-once methods.
-let gtmOnSuccess = () => {
-  gtmOnSuccess = () => {};
+// Call-once methods. They share one flag, so only the first call of either one reaches GTM.
+let isTagExecutionFinished = false;
+
+const gtmOnSuccess = () => {
+  if (isTagExecutionFinished) return;
+  isTagExecutionFinished = true;
   return data.gtmOnSuccess();
 };
 
-let gtmOnFailure = () => {
-  gtmOnFailure = () => {};
+const gtmOnFailure = () => {
+  if (isTagExecutionFinished) return;
+  isTagExecutionFinished = true;
   return data.gtmOnFailure();
 };
 
@@ -2353,6 +2357,20 @@ scenarios:
     consentListeners[0]('ad_storage', true);
     assertThat(injectScriptCalls.length).isEqualTo(1);
 
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Consent] Basic mode deferred bat js load failure after consent is granted
+    does not call gtmOnFailure'
+  code: |-
+    mock('isConsentGranted', () => false);
+
+    runCode(createMockData({ enableGoogleConsentMode: true, consentMode: 'basic' }));
+
+    assertApi('gtmOnSuccess').wasCalled();
+
+    injectScriptShouldFail = true;
+    consentListeners.slice(0).forEach((listener) => listener('ad_storage', true));
+
+    assertThat(injectScriptCalls.length).isEqualTo(1);
     assertApi('gtmOnFailure').wasNotCalled();
 - name: '[Consent] Basic mode with manual consent denied does not load the tag'
   code: |-

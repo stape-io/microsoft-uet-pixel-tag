@@ -476,6 +476,20 @@ scenarios:
     assertThat(injectScriptCalls.length).isEqualTo(1);
 
     assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Consent] Basic mode deferred bat js load failure after consent is granted
+    does not call gtmOnFailure'
+  code: |-
+    mock('isConsentGranted', () => false);
+
+    runCode(createMockData({ enableGoogleConsentMode: true, consentMode: 'basic' }));
+
+    assertApi('gtmOnSuccess').wasCalled();
+
+    injectScriptShouldFail = true;
+    consentListeners.slice(0).forEach((listener) => listener('ad_storage', true));
+
+    assertThat(injectScriptCalls.length).isEqualTo(1);
+    assertApi('gtmOnFailure').wasNotCalled();
 - name: '[Consent] Basic mode with manual consent denied does not load the tag'
   code: |-
     runCode(createMockData({ adStorageConsent: 'denied', consentMode: 'basic' }));
