@@ -1,5 +1,5 @@
 homepage: 'https://stape.io/'
 documentation: 'https://github.com/stape-io/microsoft-uet-pixel-tag'
 versions:
-  - sha: 806fe41f492d063559275a637de1259079a5b2c3
+  - sha: d0413a8e1d521e9167fcf13c43b6d8e0eba87e9e
     changeNotes: Initial release.
